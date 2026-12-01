@@ -1,394 +1,423 @@
+```html
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>RFID Attendance System</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RFID Student Attendance</title>
 
-  <style>
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-storage-compat.js"></script>
 
-    body {
-      font-family: Arial, sans-serif;
-      background: #f3f6fc;
-      color: #1e293b;
-      padding: 20px;
-    }
+<style>
+* { box-sizing: border-box; }
 
-    .container {
-      max-width: 1100px;
-      margin: auto;
-    }
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: #f4f6fa;
+  color: #202938;
+}
 
-    header {
-      background: #1e3a8a;
-      color: white;
-      padding: 25px;
-      border-radius: 15px;
-      margin-bottom: 25px;
-    }
+header {
+  background: #172554;
+  color: white;
+  padding: 25px 5%;
+}
 
-    header h1 {
-      margin-bottom: 8px;
-      font-size: 26px;
-    }
+header h1 { margin: 0 0 7px; }
+header p { margin: 0; color: #cbd5e1; }
 
-    header p {
-      color: #dbeafe;
-    }
+.container {
+  max-width: 1400px;
+  margin: 30px auto;
+  padding: 0 20px;
+}
 
-    .cards {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-      gap: 15px;
-      margin-bottom: 25px;
-    }
+.cards {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 18px;
+  margin-bottom: 25px;
+}
 
-    .card {
-      background: white;
-      padding: 22px;
-      border-radius: 12px;
-      box-shadow: 0 3px 12px #0000000d;
-    }
+.card {
+  background: white;
+  padding: 22px;
+  border-radius: 12px;
+  box-shadow: 0 2px 8px #0000000d;
+}
 
-    .card p {
-      color: #64748b;
-      margin-bottom: 12px;
-    }
+.card p { color: #64748b; margin: 0; }
+.card h2 { margin: 10px 0 0; font-size: 30px; }
 
-    .card h2 {
-      color: #1d4ed8;
-      font-size: 30px;
-    }
+.toolbar {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 18px;
+}
 
-    .attendance {
-      background: white;
-      padding: 20px;
-      border-radius: 12px;
-      box-shadow: 0 3px 12px #0000000d;
-    }
+input, button {
+  padding: 11px 14px;
+  border: 1px solid #d1d5db;
+  border-radius: 7px;
+  font-size: 14px;
+}
 
-    .attendance h2 {
-      margin-bottom: 18px;
-    }
+input { background: white; }
+button {
+  background: #1d4ed8;
+  color: white;
+  border: none;
+  cursor: pointer;
+}
 
-    .search {
-      width: 100%;
-      padding: 12px;
-      border: 1px solid #cbd5e1;
-      border-radius: 8px;
-      margin-bottom: 18px;
-      font-size: 15px;
-    }
+.table-wrapper {
+  overflow-x: auto;
+  background: white;
+  border-radius: 12px;
+  box-shadow: 0 2px 8px #0000000d;
+}
 
-    .table-container {
-      overflow-x: auto;
-    }
+table {
+  width: 100%;
+  min-width: 950px;
+  border-collapse: collapse;
+}
 
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      min-width: 700px;
-    }
+th, td {
+  padding: 15px;
+  text-align: left;
+  border-bottom: 1px solid #e5e7eb;
+}
 
-    th, td {
-      padding: 14px 12px;
-      border-bottom: 1px solid #e2e8f0;
-      text-align: left;
-      font-size: 14px;
-    }
+th {
+  background: #eff6ff;
+  color: #1e3a8a;
+}
 
-    th {
-      background: #eff6ff;
-      color: #1e40af;
-    }
+.status {
+  padding: 6px 10px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: bold;
+}
 
-    .status {
-      padding: 6px 10px;
-      border-radius: 20px;
-      background: #fef3c7;
-      color: #92400e;
-      font-size: 12px;
-      white-space: nowrap;
-    }
+.present { background: #dbeafe; color: #1d4ed8; }
+.complete { background: #dcfce7; color: #166534; }
+.incomplete { background: #fef3c7; color: #92400e; }
 
-    .complete {
-      background: #dcfce7;
-      color: #166534;
-    }
+.student-photo {
+  width: 65px;
+  height: 65px;
+  object-fit: cover;
+  border-radius: 7px;
+  cursor: pointer;
+}
 
-    #message {
-      margin-top: 15px;
-      color: #64748b;
-      font-size: 13px;
-      line-height: 1.6;
-    }
+#login {
+  max-width: 380px;
+  margin: 70px auto;
+  padding: 25px;
+  background: white;
+  border-radius: 12px;
+}
 
-    footer {
-      text-align: center;
-      color: #64748b;
-      margin-top: 25px;
-      font-size: 12px;
-    }
-  </style>
+#login input {
+  width: 100%;
+  margin: 8px 0;
+}
+
+#login button { width: 100%; margin-top: 10px; }
+
+#dashboard { display: none; }
+
+#message {
+  color: #dc2626;
+  font-size: 13px;
+}
+
+@media(max-width: 650px) {
+  .cards { grid-template-columns: 1fr; }
+}
+</style>
 </head>
 
 <body>
-<div class="container">
 
-  <header>
-    <h1>RFID Attendance System</h1>
-    <p>Student Attendance Dashboard | Time In and Time Out</p>
-  </header>
+<header>
+  <h1>Student Attendance Monitoring</h1>
+  <p>RFID-Based Attendance Management System</p>
+</header>
 
-  <section class="cards">
+<div id="login">
+  <h2>Administrator Login</h2>
+  <input id="email" type="email" placeholder="Email address">
+  <input id="password" type="password" placeholder="Password">
+  <button onclick="login()">Login</button>
+  <p id="message"></p>
+</div>
+
+<div class="container" id="dashboard">
+
+  <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">
+    <h2>Attendance Dashboard</h2>
+    <button onclick="logout()">Logout</button>
+  </div>
+
+  <div class="cards">
     <div class="card">
-      <p>Total Attendance Sessions</p>
+      <p>Total Records</p>
       <h2 id="total">0</h2>
     </div>
 
     <div class="card">
-      <p>Completed Sessions</p>
-      <h2 id="completed">0</h2>
+      <p>Present</p>
+      <h2 id="present">0</h2>
     </div>
 
     <div class="card">
-      <p>Today's Sessions</p>
-      <h2 id="today">0</h2>
+      <p>Timed Out</p>
+      <h2 id="timedOut">0</h2>
     </div>
-  </section>
+  </div>
 
-  <section class="attendance">
-    <h2>Attendance Records</h2>
+  <div class="toolbar">
+    <input id="search" type="text"
+      placeholder="Search student name or UID..."
+      oninput="renderTable()">
 
-    <input
-      type="search"
-      id="search"
-      class="search"
-      placeholder="Search student name or RFID UID..."
-    >
+    <input id="dateFilter" type="date"
+      onchange="renderTable()">
 
-    <div class="table-container">
-      <table>
-        <thead>
-          <tr>
-            <th>Student Name</th>
-            <th>RFID UID</th>
-            <th>Date</th>
-            <th>Time In</th>
-            <th>Time Out</th>
-            <th>Status</th>
-          </tr>
-        </thead>
+    <button onclick="resetFilters()">Reset Filters</button>
+  </div>
 
-        <tbody id="records">
-          <tr>
-            <td colspan="6">Connecting to Firebase...</td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
+  <div class="table-wrapper">
+    <table>
+      <thead>
+        <tr>
+          <th>Student Name</th>
+          <th>UID</th>
+          <th>Date</th>
+          <th>Time In</th>
+          <th>Time Out</th>
+          <th>Status</th>
+          <th>Photo</th>
+        </tr>
+      </thead>
 
-    <p id="message">
-      Waiting for attendance data from Firebase.
-    </p>
-  </section>
+      <tbody id="attendanceTable">
+        <tr>
+          <td colspan="7">Loading attendance records...</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
 
-  <footer>
-    RFID-Based Student Attendance Monitoring System
-  </footer>
-
+  <p id="recordMessage"></p>
 </div>
 
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
-
 <script>
-  const firebaseConfig = {
-    apiKey: "AIzaSyDb9KlaSTefhpdrJ-x4axAqVPijTLIiuGI",
-    authDomain: "rfid-attendance-221f2.firebaseapp.com",
-    databaseURL: "https://rfid-attendance-221f2-default-rtdb.asia-southeast1.firebasedatabase.app",
-    projectId: "rfid-attendance-221f2",
-    storageBucket: "rfid-attendance-221f2.firebasestorage.app",
-    messagingSenderId: "1079356972775",
-    appId: "1:1079356972775:web:3b73bbbd0d92576eaa0c42",
-    measurementId: "G-ZG9EWTYWMP"
-  };
+// FIREBASE CONFIGURATION
 
-  const app = firebase.initializeApp(firebaseConfig);
-  const database = firebase.database();
+const firebaseConfig = {
+  apiKey: "AIzaSyDTLJDqCHf-lIsB4kEaqAGvRl3ZvVtNyJU",
+  authDomain: "rfid-attendance-a036c.firebaseapp.com",
+  databaseURL: "https://rfid-attendance-a036c-default-rtdb.firebaseio.com",
+  projectId: "rfid-attendance-a036c",
+  storageBucket: "rfid-attendance-a036c.firebasestorage.app",
+  messagingSenderId: "403213470133",
+  appId: "1:403213470133:web:fb2bd50b557b9daa7331fc",
+  measurementId: "G-R1ENG2XLH2"
+};
 
-  let sessions = [];
+firebase.initializeApp(firebaseConfig);
 
-  function escapeHTML(value) {
-    return String(value ?? "").replace(/[&<>"']/g, function(c) {
-      return {
-        "&": "&amp;",
-        "<": "&lt;",
-        ">": "&gt;",
-        '"': "&quot;",
-        "'": "&#39;"
-      }[c];
+const auth = firebase.auth();
+const db = firebase.database();
+const storage = firebase.storage();
+
+let attendanceRecords = [];
+
+// LOGIN
+
+function login() {
+  const email = document.getElementById("email").value;
+  const password = document.getElementById("password").value;
+
+  auth.signInWithEmailAndPassword(email, password)
+    .catch(error => {
+      document.getElementById("message").textContent =
+        error.message;
     });
+}
+
+function logout() {
+  auth.signOut();
+}
+
+// AUTHENTICATION CHECK
+
+auth.onAuthStateChanged(user => {
+  if (user) {
+    document.getElementById("login").style.display = "none";
+    document.getElementById("dashboard").style.display = "block";
+    loadAttendance();
+  } else {
+    document.getElementById("login").style.display = "block";
+    document.getElementById("dashboard").style.display = "none";
   }
+});
 
-  function getDate(record) {
-    if (record.date) return String(record.date);
+// LOAD FIREBASE RECORDS
 
-    const timestamp = Number(record.timestamp || 0);
+function loadAttendance() {
+  db.ref("attendance").on("value", snapshot => {
 
-    if (timestamp) {
-      const d = new Date(timestamp < 1e12 ? timestamp * 1000 : timestamp);
-      return d.getFullYear() + "-" +
-        String(d.getMonth() + 1).padStart(2, "0") + "-" +
-        String(d.getDate()).padStart(2, "0");
-    }
+    attendanceRecords = [];
 
-    return "";
-  }
+    snapshot.forEach(child => {
+      const record = child.val();
 
-  function getTime(record) {
-    if (record.timeIn) return String(record.timeIn);
-    if (record.time) return String(record.time);
-    if (record.timeOut) return String(record.timeOut);
-
-    const timestamp = Number(record.timestamp || 0);
-
-    if (timestamp) {
-      const d = new Date(timestamp < 1e12 ? timestamp * 1000 : timestamp);
-      return d.toLocaleTimeString([], {
-        hour: "2-digit",
-        minute: "2-digit",
-        second: "2-digit"
-      });
-    }
-
-    return "";
-  }
-
-  function buildSessions(data) {
-    const events = [];
-
-    if (!data || typeof data !== "object") return [];
-
-    Object.entries(data).forEach(([key, record]) => {
-      if (!record || typeof record !== "object") return;
-
-      const timestamp = Number(record.timestamp || 0);
-
-      events.push({
-        key: key,
-        name: record.name || record.studentName || "Unknown",
-        uid: record.uid || record.rfid || "—",
-        date: getDate(record),
-        time: getTime(record),
-        timestamp: timestamp
-          ? (timestamp < 1e12 ? timestamp * 1000 : timestamp)
-          : 0
+      attendanceRecords.push({
+        ...record,
+        key: child.key
       });
     });
 
-    events.sort((a, b) => a.timestamp - b.timestamp);
+    attendanceRecords.reverse();
 
-    const grouped = {};
+    renderTable();
 
-    events.forEach(event => {
-      const key = event.uid + "|" + event.date;
-
-      if (!grouped[key]) grouped[key] = [];
-
-      grouped[key].push(event);
-    });
-
-    const result = [];
-
-    Object.values(grouped).forEach(taps => {
-      taps.sort((a, b) => a.timestamp - b.timestamp);
-
-      for (let i = 0; i < taps.length; i += 2) {
-        const timeIn = taps[i];
-        const timeOut = taps[i + 1];
-
-        result.push({
-          name: timeIn.name,
-          uid: timeIn.uid,
-          date: timeIn.date,
-          timeIn: timeIn.time || "—",
-          timeOut: timeOut ? (timeOut.time || "—") : "—",
-          complete: Boolean(timeOut),
-          timestamp: timeIn.timestamp
-        });
-      }
-    });
-
-    return result.sort((a, b) => b.timestamp - a.timestamp);
-  }
-
-  function render() {
-    const query = document.getElementById("search")
-      .value.toLowerCase().trim();
-
-    const filtered = sessions.filter(s =>
-      (s.name + " " + s.uid + " " + s.date)
-        .toLowerCase().includes(query)
-    );
-
-    document.getElementById("total").textContent = sessions.length;
-
-    document.getElementById("completed").textContent =
-      sessions.filter(s => s.complete).length;
-
-    const now = new Date();
-    const todayDate = now.getFullYear() + "-" +
-      String(now.getMonth() + 1).padStart(2, "0") + "-" +
-      String(now.getDate()).padStart(2, "0");
-
-    document.getElementById("today").textContent =
-      sessions.filter(s => s.date === todayDate).length;
-
-    const tbody = document.getElementById("records");
-
-    if (filtered.length === 0) {
-      tbody.innerHTML =
-        '<tr><td colspan="6">No attendance records found.</td></tr>';
-      return;
-    }
-
-    tbody.innerHTML = filtered.map(s => `
-      <tr>
-        <td>${escapeHTML(s.name)}</td>
-        <td>${escapeHTML(s.uid)}</td>
-        <td>${escapeHTML(s.date || "—")}</td>
-        <td>${escapeHTML(s.timeIn)}</td>
-        <td>${escapeHTML(s.timeOut)}</td>
-        <td>
-          <span class="status ${s.complete ? "complete" : ""}">
-            ${s.complete ? "Completed" : "Time In only"}
-          </span>
-        </td>
-      </tr>
-    `).join("");
-  }
-
-  database.ref("attendance").on("value", snapshot => {
-    sessions = buildSessions(snapshot.val());
-    render();
-
-    document.getElementById("message").textContent =
-      sessions.length
-        ? "Connected to Firebase. Attendance records update automatically."
-        : "Connected to Firebase, but no attendance records have been uploaded yet.";
   }, error => {
-    document.getElementById("message").textContent =
-      "Firebase error: " + error.message +
-      ". Check your Realtime Database URL and security rules.";
+    document.getElementById("recordMessage").textContent =
+      "Firebase error: " + error.message;
+  });
+}
+
+// PHOTO HANDLING
+
+async function getPhoto(record) {
+  if (record.photoURL) return record.photoURL;
+
+  if (record.photoBase64) {
+    return record.photoBase64.startsWith("data:")
+      ? record.photoBase64
+      : "data:image/jpeg;base64," + record.photoBase64;
+  }
+
+  if (record.photoPath) {
+    try {
+      return await storage.ref(record.photoPath).getDownloadURL();
+    } catch (error) {
+      console.error("Photo unavailable:", error);
+    }
+  }
+
+  return "";
+}
+
+// RENDER TABLE
+
+async function renderTable() {
+  const tbody = document.getElementById("attendanceTable");
+  const search = document.getElementById("search").value.toLowerCase();
+  const selectedDate = document.getElementById("dateFilter").value;
+
+  const filtered = attendanceRecords.filter(record => {
+    const name = String(record.name || record.studentName || "").toLowerCase();
+    const uid = String(record.uid || "").toLowerCase();
+    const date = record.date || "";
+
+    return (
+      (name.includes(search) || uid.includes(search)) &&
+      (!selectedDate || date === selectedDate)
+    );
   });
 
-  document.getElementById("search").addEventListener("input", render);
+  document.getElementById("total").textContent = filtered.length;
+
+  document.getElementById("present").textContent =
+    filtered.filter(r => !r.timeOut && !r.time_out).length;
+
+  document.getElementById("timedOut").textContent =
+    filtered.filter(r => r.timeOut || r.time_out).length;
+
+  if (!filtered.length) {
+    tbody.innerHTML =
+      '<tr><td colspan="7">No attendance records found.</td></tr>';
+    return;
+  }
+
+  tbody.innerHTML = "";
+
+  for (const record of filtered) {
+
+    const name = record.name || record.studentName || "Unknown";
+    const uid = record.uid || "—";
+    const date = record.date || "—";
+
+    const timeIn = record.timeIn || record.time_in || record.time || "—";
+    const timeOut = record.timeOut || record.time_out || "—";
+
+    const status = record.status ||
+      (timeOut !== "—" ? "Complete" :
+       timeIn !== "—" ? "Present" : "Incomplete");
+
+    const photo = await getPhoto(record);
+
+    const row = document.createElement("tr");
+
+    function cell(value) {
+      const td = document.createElement("td");
+      td.textContent = value;
+      return td;
+    }
+
+    row.appendChild(cell(name));
+    row.appendChild(cell(uid));
+    row.appendChild(cell(date));
+    row.appendChild(cell(timeIn));
+    row.appendChild(cell(timeOut));
+
+    const statusCell = document.createElement("td");
+    const badge = document.createElement("span");
+    badge.className = "status " +
+      (status.toLowerCase() === "complete" ? "complete" :
+       status.toLowerCase() === "present" ? "present" : "incomplete");
+    badge.textContent = status;
+    statusCell.appendChild(badge);
+    row.appendChild(statusCell);
+
+    const photoCell = document.createElement("td");
+
+    if (photo) {
+      const img = document.createElement("img");
+      img.src = photo;
+      img.className = "student-photo";
+      img.alt = "Student photo";
+      img.loading = "lazy";
+      photoCell.appendChild(img);
+    } else {
+      photoCell.textContent = "No photo";
+    }
+
+    row.appendChild(photoCell);
+    tbody.appendChild(row);
+  }
+}
+
+function resetFilters() {
+  document.getElementById("search").value = "";
+  document.getElementById("dateFilter").value = "";
+  renderTable();
+}
 </script>
+
 </body>
 </html>
+```
