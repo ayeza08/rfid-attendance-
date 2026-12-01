@@ -11,13 +11,15 @@
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-storage-compat.js"></script>
 
 <style>
-* { box-sizing: border-box; }
+* {
+  box-sizing: border-box;
+}
 
 body {
   margin: 0;
   font-family: Arial, sans-serif;
-  background: #f4f6fa;
-  color: #202938;
+  background: #f4f4f4;
+  color: #202020;
 }
 
 header {
@@ -26,8 +28,14 @@ header {
   padding: 25px 5%;
 }
 
-header h1 { margin: 0 0 7px; }
-header p { margin: 0; color: #cbd5e1; }
+header h1 {
+  margin: 0 0 7px;
+}
+
+header p {
+  margin: 0;
+  color: #cccccc;
+}
 
 .container {
   max-width: 1400px;
@@ -46,11 +54,20 @@ header p { margin: 0; color: #cbd5e1; }
   background: white;
   padding: 22px;
   border-radius: 12px;
+  border-top: 3px solid #000000;
   box-shadow: 0 2px 8px #0000000d;
 }
 
-.card p { color: #64748b; margin: 0; }
-.card h2 { margin: 10px 0 0; font-size: 30px; }
+.card p {
+  color: #666666;
+  margin: 0;
+}
+
+.card h2 {
+  margin: 10px 0 0;
+  font-size: 30px;
+  color: #000000;
+}
 
 .toolbar {
   display: flex;
@@ -61,17 +78,30 @@ header p { margin: 0; color: #cbd5e1; }
 
 input, button {
   padding: 11px 14px;
-  border: 1px solid #d1d5db;
+  border: 1px solid #d1d1d1;
   border-radius: 7px;
   font-size: 14px;
 }
 
-input { background: white; }
+input {
+  background: white;
+  color: #222222;
+}
+
+input:focus {
+  outline: 2px solid #777777;
+  border-color: #000000;
+}
+
 button {
   background: #000000;
   color: white;
   border: none;
   cursor: pointer;
+}
+
+button:hover {
+  background: #333333;
 }
 
 .table-wrapper {
@@ -90,12 +120,12 @@ table {
 th, td {
   padding: 15px;
   text-align: left;
-  border-bottom: 1px solid #e5e7eb;
+  border-bottom: 1px solid #e5e5e5;
 }
 
 th {
-  background: #f1f1f1;
-  color: #111111;
+  background: #eeeeee;
+  color: #000000;
 }
 
 .status {
@@ -105,9 +135,20 @@ th {
   font-weight: bold;
 }
 
-.present { background: #dbeafe; color: #1d4ed8; }
-.complete { background: #dcfce7; color: #166534; }
-.incomplete { background: #fef3c7; color: #92400e; }
+.present {
+  background: #eeeeee;
+  color: #222222;
+}
+
+.complete {
+  background: #d9d9d9;
+  color: #000000;
+}
+
+.incomplete {
+  background: #f2f2f2;
+  color: #555555;
+}
 
 .student-photo {
   width: 65px;
@@ -123,6 +164,7 @@ th {
   padding: 25px;
   background: white;
   border-radius: 12px;
+  box-shadow: 0 2px 12px #00000012;
 }
 
 #login input {
@@ -130,17 +172,24 @@ th {
   margin: 8px 0;
 }
 
-#login button { width: 100%; margin-top: 10px; }
-
-#dashboard { display: none; }
+#login button {
+  width: 100%;
+  margin-top: 10px;
+}
 
 #message {
-  color: #dc2626;
+  color: #555555;
   font-size: 13px;
 }
 
+#dashboard {
+  display: none;
+}
+
 @media(max-width: 650px) {
-  .cards { grid-template-columns: 1fr; }
+  .cards {
+    grid-template-columns: 1fr;
+  }
 }
 </style>
 </head>
@@ -185,11 +234,15 @@ th {
   </div>
 
   <div class="toolbar">
-    <input id="search" type="text"
+    <input
+      id="search"
+      type="text"
       placeholder="Search student name or UID..."
       oninput="renderTable()">
 
-    <input id="dateFilter" type="date"
+    <input
+      id="dateFilter"
+      type="date"
       onchange="renderTable()">
 
     <button onclick="resetFilters()">Reset Filters</button>
@@ -221,6 +274,7 @@ th {
 </div>
 
 <script>
+
 // FIREBASE CONFIGURATION
 
 const firebaseConfig = {
@@ -242,7 +296,7 @@ const storage = firebase.storage();
 
 let attendanceRecords = [];
 
-// LOGIN
+// ADMIN LOGIN
 
 function login() {
   const email = document.getElementById("email").value;
@@ -320,7 +374,7 @@ async function getPhoto(record) {
   return "";
 }
 
-// RENDER TABLE
+// DISPLAY ATTENDANCE RECORDS
 
 async function renderTable() {
   const tbody = document.getElementById("attendanceTable");
@@ -385,9 +439,11 @@ async function renderTable() {
 
     const statusCell = document.createElement("td");
     const badge = document.createElement("span");
+
     badge.className = "status " +
       (status.toLowerCase() === "complete" ? "complete" :
        status.toLowerCase() === "present" ? "present" : "incomplete");
+
     badge.textContent = status;
     statusCell.appendChild(badge);
     row.appendChild(statusCell);
@@ -410,11 +466,14 @@ async function renderTable() {
   }
 }
 
+// RESET SEARCH AND FILTERS
+
 function resetFilters() {
   document.getElementById("search").value = "";
   document.getElementById("dateFilter").value = "";
   renderTable();
 }
+
 </script>
 
 </body>
